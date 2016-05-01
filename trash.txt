@@ -1,0 +1,13 @@
+    QPainterPath p;
+
+    p.cubicTo(0,26.606288,41.667705,-20.357241, 41.667705,-0.803572);
+    p.cubicTo(0,28.91109, 57.369485,33.57336, 57.369485,20.10697);
+
+
+    QGraphicsPathItem * pitem = addPath(p, QColor(255, 255, 255));
+    //QTransform mt(1.3333333,0,0,-1.3333333,0,1440);
+
+    QTransform t;
+    t = t.translate(30.625,86.112182);
+    //QTransform rt = mt * t;
+    pitem->setTransform(t);
