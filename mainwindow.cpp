@@ -7,6 +7,7 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     ui->setupUi(this);
     ui->graphicsView->setScene(&mScene);
+    ui->graphicsView->setRenderHint(QPainter::Antialiasing, true);
 
     showMaximized();
     mScene.showInfo("Chirpan");
