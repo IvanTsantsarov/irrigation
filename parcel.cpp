@@ -28,10 +28,10 @@ Parcel::Parcel(QGraphicsPathItem* item, QGraphicsTextItem* itemText, QObject *pa
     QColor col = mItemParcel->brush().color();
     QColor hsl = col.toHsl();
 
-    col = QColor::fromHsl(hsl.hue(), hsl.saturation(), 200);
+    col = QColor::fromHsl(hsl.hue(), hsl.saturation(), 220);
     mItemText->setDefaultTextColor(col);
 
-    col = QColor::fromHsl(hsl.hue(), hsl.saturation(), 80);
+    col = QColor::fromHsl(hsl.hue(), hsl.saturation(), hsl.lightness() > 80 ? 80 : hsl.lightness());
     mItemParcel->setBrush(col);
 
     // QColor(255 - col.red(), 255-col.green(), 255 - col.blue())
@@ -43,6 +43,7 @@ void Parcel::select(bool is)
 {
     mIsSelected = is;
     QFont font = mItemText->font();
+    font.setStyleHint(QFont::AnyStyle, QFont::PreferAntialias);
     font.setBold(is);
     font.setItalic(!is);
     mItemText->setFont(font);
@@ -52,5 +53,8 @@ void Parcel::select(bool is)
 
     QPen pen(is ? COLOR_SELECT : COLOR_BACK, is ? 4 : 1);
     mItemParcel->setPen(pen);
+
+
+    mItemText->setPlainText( is ? mItemText->toPlainText().toUpper() : mItemText->toPlainText().toLower() );
 }
 

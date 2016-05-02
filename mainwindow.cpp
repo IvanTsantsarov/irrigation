@@ -11,8 +11,6 @@ MainWindow::MainWindow(QWidget *parent) :
 
     showMaximized();
     mScene.showInfo("Chirpan");
-
-
 }
 
 MainWindow::~MainWindow()
