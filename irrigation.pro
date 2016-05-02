@@ -18,12 +18,14 @@ SOURCES += main.cpp\
         mainwindow.cpp \
     scene.cpp \
     xml.cpp \
-    common.cpp
+    common.cpp \
+    parcel.cpp
 
 HEADERS  += mainwindow.h \
     scene.h \
     xml.h \
-    common.h
+    common.h \
+    parcel.h
 
 FORMS    += mainwindow.ui
 

@@ -1,19 +1,10 @@
+#include <QGraphicsSceneMouseEvent>
+
 #include "scene.h"
 #include "xml.h"
 #include "common.h"
-#include <QGraphicsSceneMouseEvent>
-#include <QFontMetrics>
+#include "parcel.h"
 
-#define BORDER 0
-#define MESSAGE_TEXT_SIZE 22
-#define MESSAGE_BLINK_INTERVAL 500
-
-#define MESSAGE_COLOR_INFO QColor(0, 255, 0)
-#define MESSAGE_COLOR_WARNING QColor(255, 250, 250)
-#define MESSAGE_COLOR_ERROR QColor(255, 0, 0)
-
-#define Z_BACK 10
-#define Z_FRONT 100
 
 Scene::Scene()
 {
@@ -105,6 +96,7 @@ static QList<float> parseFunction(QString str, QString name)
 
 bool Scene::openMap(QString name)
 {
+    // open xml of the svg file
     Xml xml;
     xml.setPath(name);
     if( !xml.parse(QString("svg")) )
@@ -114,12 +106,14 @@ bool Scene::openMap(QString name)
 
     XmlSectionList paths = xml.getRoot().getSections("path");
 
+    // load svg transform
     QString tString = xml.getRoot().getSection("g").getParamString("transform");
     QList<float> floats = parseFunction(tString, "matrix");
     QTransform mainTransform(floats[0], floats[1], floats[2], floats[3], floats[4], floats[5]);
 
     int pathsCount = paths.lengh();
 
+    // load all paths (parcels)
     for( int i = 0; i < pathsCount; i ++ )
     {
         XmlSection s = paths.getSection(i);
@@ -129,6 +123,7 @@ bool Scene::openMap(QString name)
         QString tParam = s.getParent().getParamString("transform");
         QString style = s.getParamString("style");
 
+        // if style is missing, skip loading parcel
         if( style.isEmpty() )
             continue;
 
@@ -161,6 +156,7 @@ bool Scene::openMap(QString name)
         {
             QChar firstCh = fsl[i][0];
 
+            // read svg path mode
             switch(firstCh.toUpper().toLatin1())
             {
             case 'M': pathMode = MoveTo; isRelative = firstCh.isLower(); isFirstPt = true; continue;
@@ -171,10 +167,12 @@ bool Scene::openMap(QString name)
             case 'Z': pathMode = ClosePath; isRelative = firstCh.isLower(); isFirstPt = true; continue;
             }
 
+            // exit loading path
             if( pathMode == ClosePath)
                 break;
 
 
+            //
             switch(pathMode)
             {
             case MoveTo:
@@ -231,27 +229,22 @@ bool Scene::openMap(QString name)
             }
         }
 
-        QGraphicsPathItem * pathItem = addPath(path, QPen(), col);
+        // create a new path item
+        QGraphicsPathItem* pathItem = addPath(path, QPen(), col);
+
+
+        // calculate end transformation
         QTransform endT = t * mainTransform;
-
         pathItem->setTransform(endT);
-        pathItem->setFlag(QGraphicsItem::ItemIsSelectable, true );
-        pathItem->setFlag(QGraphicsItem::ItemIsFocusable, true );
-        pathItem->setZValue(Z_BACK);
 
-        QRectF r = pathItem->boundingRect();
-
+        // add text item
         QGraphicsTextItem* idTextItem = addText(id);
 
-        QPointF tl = pathItem->mapToScene(r.topLeft());
-        QPointF br = pathItem->mapToScene(r.bottomRight());
+        // create new Parcel class
+        Parcel* pParcel = new Parcel(pathItem, idTextItem);
 
-        QFontMetrics fm(idTextItem->font());
-
-        QPointF offs = QPointF(tl.x() + (br.x() - tl.x() - fm.width(id)) * 0.5f, tl.y() + (br.y() - tl.y()) * 0.5f);
-        idTextItem->setPos(offs);
-        idTextItem->setDefaultTextColor( QColor(255 - col.red(), 255-col.green(), 255 - col.blue()) );
-        idTextItem->setZValue(Z_BACK + 1);
+        // and store it in pathItem data
+        pathItem->setData(DATA_KEY_PARCEL, ptr2qv(pParcel) );
     }
 
 
@@ -293,9 +286,10 @@ void Scene::onBlink()
 void Scene::focusChanged(QGraphicsItem *newFocusItem, QGraphicsItem *oldFocusItem, Qt::FocusReason reason)
 {
     if(newFocusItem)
-        newFocusItem->setZValue(Z_FRONT);
+        parcelFromPathItem(newFocusItem)->select(true);
+
     if(oldFocusItem)
-        oldFocusItem->setZValue(Z_BACK);
+        parcelFromPathItem(oldFocusItem)->select(false);
 
     update();
 }

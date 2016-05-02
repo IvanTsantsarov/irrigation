@@ -5,6 +5,7 @@
 #include <QSvgRenderer>
 #include <QTimer>
 #include <QGraphicsTextItem>
+#include "common.h"
 
 
 class Scene : public QGraphicsScene
