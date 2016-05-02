@@ -1,3 +1,4 @@
+#include <QResizeEvent>
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -9,7 +10,8 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->graphicsView->setScene(&mScene);
     ui->graphicsView->setRenderHint(QPainter::Antialiasing, true);
 
-    showMaximized();
+    setWindowTitle(APP_NAME);
+    showFullScreen();
     mScene.showInfo("Chirpan");
 }
 
@@ -22,6 +24,5 @@ void MainWindow::resizeEvent(QResizeEvent *e)
 {
     QMainWindow::resizeEvent(e);
 
-    ui->graphicsView->setSceneRect(rect());
-    mScene.onSizeChanged(rect());
+    mScene.onSizeChanged(ui->graphicsView->rect());
 }

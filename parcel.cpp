@@ -54,7 +54,6 @@ void Parcel::select(bool is)
     QPen pen(is ? COLOR_SELECT : COLOR_BACK, is ? 4 : 1);
     mItemParcel->setPen(pen);
 
-
     mItemText->setPlainText( is ? mItemText->toPlainText().toUpper() : mItemText->toPlainText().toLower() );
 }
 

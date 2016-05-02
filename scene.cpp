@@ -1,4 +1,5 @@
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsView>
 
 #include "scene.h"
 #include "xml.h"
@@ -55,10 +56,27 @@ void Scene::keyPressEvent(QKeyEvent *keyEvent)
     QGraphicsScene::keyPressEvent(keyEvent);
 }
 
+void Scene::wheelEvent(QGraphicsSceneWheelEvent *event)
+{
+    // QGraphicsScene::wheelEvent(event);
+    if( event->delta() > 0 )
+        mZoom *= (1 + ZOOM_STEP);
+    else
+        mZoom *= (1 - ZOOM_STEP);
+
+    update();
+
+    event->accept();
+}
+
 void Scene::drawBackground(QPainter *painter, const QRectF &rect)
 {
+    QTransform t;
+    t.scale(mZoom, mZoom);
+    views().at(0)->setTransform(t);
+
     QGraphicsScene::drawBackground(painter, rect);
-    //mSvg.render(painter);
+
 }
 
 void Scene::showInfo(QString str)
@@ -101,6 +119,11 @@ bool Scene::openMap(QString name)
     xml.setPath(name);
     if( !xml.parse(QString("svg")) )
         return false;
+
+    // read svg size
+    mSvgSize.setHeight(xml.getRoot().getParamInt("height"));
+    mSvgSize.setWidth(xml.getRoot().getParamInt("width"));
+
 
     QRegExp rePoint("\\s|[,]");
 
@@ -247,6 +270,7 @@ bool Scene::openMap(QString name)
         pathItem->setData(DATA_KEY_PARCEL, ptr2qv(pParcel) );
     }
 
+    setSceneRect(QRectF(0, 0, mSvgSize.width(), mSvgSize.height()));
 
     return true;
 }
@@ -254,6 +278,9 @@ bool Scene::openMap(QString name)
 void Scene::onSizeChanged(QRect rect)
 {
     mSvg.setViewBox(rect);
+
+    QSizeF ks = QSizeF( (float)rect.width() / (float)mSvgSize.width(), (float)rect.height() / (float)mSvgSize.height() );
+    mZoom = ks.width() < ks.height() ? ks.width() : ks.height();
 }
 
 

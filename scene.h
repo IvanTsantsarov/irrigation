@@ -5,8 +5,10 @@
 #include <QSvgRenderer>
 #include <QTimer>
 #include <QGraphicsTextItem>
+#include <QWheelEvent>
 #include "common.h"
 
+#define ZOOM_STEP 0.03f
 
 class Scene : public QGraphicsScene
 {
@@ -35,12 +37,15 @@ class Scene : public QGraphicsScene
     float mMessageDuration = -1.0f;
     bool mMessageBlink = false;
     void showMessage(QString str, QColor col, float duration = -1.0f);
+    QSize mSvgSize;
+    float mZoom = 1.0f;
 protected:
 
     void mousePressEvent ( QGraphicsSceneMouseEvent * mouseEvent );
     void mouseMoveEvent ( QGraphicsSceneMouseEvent * mouseEvent );
     void mouseReleaseEvent ( QGraphicsSceneMouseEvent * mouseEvent );
     void keyPressEvent ( QKeyEvent * keyEvent );
+    void wheelEvent (QGraphicsSceneWheelEvent *event );
 
     void drawBackground(QPainter * painter, const QRectF & rect);
 

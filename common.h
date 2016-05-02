@@ -6,6 +6,7 @@
 #include <QString>
 #include <QStringList>
 
+#define APP_NAME "Cirrig 0.1a"
 
 #define BORDER 0
 #define MESSAGE_TEXT_SIZE 22
